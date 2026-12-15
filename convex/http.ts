@@ -51,6 +51,12 @@ http.route({
             role: result.data.role === "org:admin" ? "admin" : "member",
           });
           break;
+        case "organizationMembership.deleted":
+          await ctx.runMutation(internal.users.removeOrgIdFromUser, {
+            tokenIdentifier: `https://${process.env.CLERK_HOSTNAME}|${result.data.public_user_data.user_id}`,
+            orgId: result.data.organization.id,
+          });
+          break;
       }
 
       return new Response(null, {
