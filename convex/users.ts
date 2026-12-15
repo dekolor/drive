@@ -90,6 +90,17 @@ export const updateRoleInOrgForUser = internalMutation({
   },
 });
 
+export const removeOrgIdFromUser = internalMutation({
+  args: { tokenIdentifier: v.string(), orgId: v.string() },
+  async handler(ctx, args) {
+    const user = await getUser(ctx, args.tokenIdentifier);
+
+    await ctx.db.patch(user._id, {
+      orgIds: user.orgIds.filter((org) => org.orgId !== args.orgId),
+    });
+  },
+});
+
 export const getUserProfile = query({
   args: { userId: v.id("users") },
   async handler(ctx, args) {
